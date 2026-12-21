@@ -2,7 +2,8 @@
 
 Run iRules off-box with a Tcl simulation of the BIG-IP Traffic Management
 Microkernel (TMM). Test event ordering, pool decisions, request and response
-changes, data groups, and multi-TMM state using a local Tcl interpreter.
+changes, data groups, and multi-TMM state using a local Tcl interpreter. The SessionDB model covers
+table placement, expiry, mirroring, and TMM failure and recovery.
 
 ## Run a test
 
@@ -47,6 +48,7 @@ scripts and iRules locally. The TMM command shim models command availability.
 ## Registry data and tcl-lsp integration
 
 The simulator was extracted from [tcl-lsp] at [35d94bd] and runs directly in Tcl.
+The SessionDB and `llookup` work comes from [tcl-lsp #2779].
 The Cargo crate exposes the same Tcl assets to the in-process simulator in
 `f5-query explain-flow --simulate`.
 
@@ -70,3 +72,5 @@ applies to files with an MIT notice. Other imported files retain the
 
 [tcl-lsp]: https://github.com/bitwisecook/tcl-lsp
 [35d94bd]: https://github.com/bitwisecook/tcl-lsp/tree/35d94bd546d12023b53b0e4f54fdda9d1dfef6e6/rust/tcl-irule-test
+
+[tcl-lsp #2779]: https://github.com/bitwisecook/tcl-lsp/pull/2779

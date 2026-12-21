@@ -8,6 +8,7 @@ tclsh=${TCLSH:-tclsh}
 for script in example_test example_multi_tmm_test binary_payload_test; do
     "$tclsh" "tcl/$script.tcl"
 done
+"$tclsh" tests/sessiondb_smoke.tcl
 
 "$tclsh" tcl/runner.tcl <<'REQUESTS' | python3 -c '
 import json
