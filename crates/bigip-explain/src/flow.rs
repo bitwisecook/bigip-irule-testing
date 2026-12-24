@@ -1684,12 +1684,6 @@ pub fn explain_flow(
     if !pcap.is_file() {
         return Err(format!("not a file: {}", pcap.display()));
     }
-    let use_tshark = options.tshark || options.keylog.is_some() || options.tshark_filter.is_some();
-    let keylog_path = options
-        .keylog
-        .map_or_default(|p| p.to_string_lossy().into_owned());
-    let tshark_filter = options.tshark_filter.unwrap_or("");
-
     let path_strs: Vec<String> = options
         .paths
         .iter()
@@ -1700,13 +1694,36 @@ pub fn explain_flow(
         .into_iter()
         .map(|loaded| loaded.config)
         .collect();
+    explain_flow_in(pcap, &configs, options)
+}
+
+/// [`explain_flow`] for configurations that are already loaded, such as the
+/// one of a live device. The `paths` and `passphrase` of `options` are not
+/// used.
+///
+/// # Errors
+/// Returns a message when the pcap isn't a readable file or flow computation
+/// fails.
+pub fn explain_flow_in(
+    pcap: &Path,
+    configs: &[BigipConfig],
+    options: &ExplainFlowOptions<'_>,
+) -> Result<ExplainFlowReport, String> {
+    if !pcap.is_file() {
+        return Err(format!("not a file: {}", pcap.display()));
+    }
+    let use_tshark = options.tshark || options.keylog.is_some() || options.tshark_filter.is_some();
+    let keylog_path = options
+        .keylog
+        .map_or_default(|p| p.to_string_lossy().into_owned());
+    let tshark_filter = options.tshark_filter.unwrap_or("");
 
     let pcap_bytes = std::fs::read(pcap).map_err(|e| e.to_string())?;
     compute_explain_flow(
         &pcap.display().to_string(),
         pcap,
         &pcap_bytes,
-        &configs,
+        configs,
         !options.no_event_bodies,
         options.max_event_lines,
         use_tshark,
