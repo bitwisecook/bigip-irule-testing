@@ -38,7 +38,10 @@ jobs:
           git checkout --detach "$GITHUB_SHA"
       - run: bash scripts/dev/sync-dependencies.sh
       - run: rustup show
+      - uses: jdx/mr-boxington-action@fa2438baea736deb5fc7c78eb80d1d1625f34bed # v1.10.2
+        with:
+          version: 2.5.1
       - run: cargo fmt --all --check
-      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo test --locked --workspace
+      - run: mbx clippy --locked --workspace --all-targets -- -D warnings
+      - run: mbx test --locked --workspace
       - run: bash scripts/dev/check-registry-data.sh
