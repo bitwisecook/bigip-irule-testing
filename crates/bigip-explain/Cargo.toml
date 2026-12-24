@@ -1,0 +1,24 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-explain"
+publish.workspace = true
+description = "Explain BIG-IP virtual servers, pools and captured flows, with optional iRule simulation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-conf = { path = "../../../bigip-conf-rs/crates/bigip-conf", features = ["archive-input"] }
+tcl-irule-test = { path = "../tcl-irule-test" }
+tcl-irules = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+indexmap = "2"
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[lints]
+workspace = true
