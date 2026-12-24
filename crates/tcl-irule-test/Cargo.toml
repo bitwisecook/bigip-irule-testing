@@ -1,0 +1,50 @@
+# tcl-lsp — a language server and toolchain for Tcl
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Rust integration for the BIG-IP iRule testing harness.
+
+[package]
+name = "tcl-irule-test"
+publish.workspace = true
+description = "iRule test framework: BIG-IP topology → orchestrator setup, and the TMM-sim session driver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "AGPL-3.0-or-later"
+repository.workspace = true
+authors.workspace = true
+
+# The tag names the source. Each consuming workspace patches these crates to one
+# checkout, because the driver needs VM interfaces that are newer than the tag.
+[dependencies]
+tcl-dialect = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+tcl-lexer = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+bigip-conf = { path = "../../../bigip-conf-rs/crates/bigip-conf" }
+tcl-vm = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+tcl-compiler = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+tcl-registry = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+tcl-bytecode = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+tcl-syntax = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+tcl-irules = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+tcl-cmd-core = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+
+[dev-dependencies]
+tcl-test-support = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
+
+[lints]
+workspace = true

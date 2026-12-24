@@ -68,12 +68,33 @@ proc xxh32_placement {seed bytes} {
 Fixtures use FNV-1a by default. To replay appliance placement, use
 the hash and seed captured for that fixture.
 
+## Run iRules from Rust
+
+`crates/tcl-irule-test` runs the same simulator inside a Rust process, on the
+Tcl bytecode VM from tcl-lsp, so it needs no Tcl interpreter. `LiveSession`
+loads an iRule, fires events and reads back the decisions. `simulate_irule`
+wraps one request, and `topology` turns a parsed BIG-IP configuration into
+simulator setup.
+
+`crates/bigip-explain` describes a virtual server or pool, and traces the flows
+of a packet capture through a configuration. It can run the matched iRules in
+the simulator. `f5-query explain-flow` and the tcl-lsp MCP server use it.
+
+```sh
+bash scripts/dev/sync-dependencies.sh
+cargo test --locked
+```
+
+The sync script reads the `.rev` files. It puts tcl-lsp in `.deps/` and the
+BIG-IP configuration repositories beside this checkout. The driver needs VM
+interfaces that no tcl-lsp tag has yet, so `tcl-lsp.rev` holds a commit. A
+workspace that uses the driver must patch its tcl-lsp crates to one checkout,
+as the root `Cargo.toml` does.
+
 ## Registry data and tcl-lsp integration
 
 The simulator was extracted from [tcl-lsp] at [35d94bd] and runs directly in Tcl.
 The SessionDB and `llookup` work comes from [tcl-lsp #2779].
-`f5-query explain-flow --simulate` embeds the Tcl scripts from a pinned
-checkout of this repository.
 
 The event order, fallback command mocks and expression precedence come from
 the tcl-lsp registry. To refresh the standalone snapshots, run this from a
@@ -83,6 +104,9 @@ tcl-lsp checkout with its development dependencies installed.
 cargo xtask gen-irule-test-data --harness-dir /path/to/bigip-irule-testing/tcl
 ```
 
+`bash scripts/dev/check-registry-data.sh` compares the files with the registry
+at the revision in `tcl-lsp.rev`.
+
 Run `bash tests/smoke.sh` to check the examples and runner. The smoke script
 uses Python 3 to verify the JSON replies. Set `TCLSH` to test another Tcl
 interpreter.
@@ -90,7 +114,7 @@ interpreter.
 ## Licence
 
 Imported files retain their upstream notices. The [MIT licence](LICENSE)
-applies to files with an MIT notice. Other imported files retain the
+applies to files with an MIT notice. The Rust driver and other imported files retain the
 [tcl-lsp GNU Affero General Public License](LICENSES/AGPL-3.0.txt).
 
 [tcl-lsp]: https://github.com/bitwisecook/tcl-lsp

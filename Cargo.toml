@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = [".deps"]
+
+[workspace.package]
+publish = false
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+repository = "https://github.com/bitwisecook/bigip-irule-testing"
+authors = ["tcl-lsp contributors", "bigip-irule-testing contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# `assert!(x.is_empty())` reads better than a comparison with an empty slice.
+assert_is_empty = "allow"
+
+# Build bigip-conf and the driver with the same Tcl crates, from the revision in tcl-lsp.rev.
+[patch."https://github.com/bitwisecook/tcl-lsp"]
+tcl-bytecode = { path = ".deps/tcl-lsp/rust/tcl-bytecode" }
+tcl-cmd-core = { path = ".deps/tcl-lsp/rust/tcl-cmd-core" }
+tcl-compiler = { path = ".deps/tcl-lsp/rust/tcl-compiler" }
+tcl-core-types = { path = ".deps/tcl-lsp/rust/tcl-core-types" }
+tcl-dialect = { path = ".deps/tcl-lsp/rust/tcl-dialect" }
+tcl-irules = { path = ".deps/tcl-lsp/rust/tcl-irules" }
+tcl-lexer = { path = ".deps/tcl-lsp/rust/tcl-lexer" }
+tcl-registry = { path = ".deps/tcl-lsp/rust/tcl-registry" }
+tcl-sslictcl = { path = ".deps/tcl-lsp/rust/tcl-sslictcl" }
+tcl-syntax = { path = ".deps/tcl-lsp/rust/tcl-syntax" }
+tcl-test-support = { path = ".deps/tcl-lsp/rust/tcl-test-support" }
+tcl-vm = { path = ".deps/tcl-lsp/rust/tcl-vm" }
