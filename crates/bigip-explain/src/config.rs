@@ -146,8 +146,11 @@ fn list_items(field: Option<&Value>) -> Vec<&Value> {
         .map_or_default(|arr| arr.iter().filter_map(|it| it.get("v")).collect())
 }
 
-fn non_empty_str(field: Option<&Value>) -> Option<&str> {
-    field.and_then(Value::as_str).filter(|s| !s.is_empty())
+/// The text of a field that is set. A device writes `none` for one that is not.
+fn set_str(field: Option<&Value>) -> Option<&str> {
+    field
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty() && *s != "none")
 }
 
 /// A heading and its lines.
@@ -244,7 +247,7 @@ fn explain_virtual(model: &Model, vs: &Value) -> Vec<Section> {
     sections.push(("persistence", or_none(persist)));
 
     let mut snat = Vec::new();
-    if let Some(snatpool) = non_empty_str(vs.get("snatpool")) {
+    if let Some(snatpool) = set_str(vs.get("snatpool")) {
         let resolved = model
             .resolve(ExplainKind::SnatPool, snatpool)
             .unwrap_or_else(|| snatpool.to_owned());
@@ -255,13 +258,13 @@ fn explain_virtual(model: &Model, vs: &Value) -> Vec<Section> {
             snat.push(format!("snatpool {snatpool} (unresolved)"));
         }
     }
-    if let Some(sat) = non_empty_str(vs.get("source_address_translation")) {
+    if let Some(sat) = set_str(vs.get("source_address_translation")) {
         snat.push(format!("translation: {sat}"));
     }
     sections.push(("SNAT", or_none(snat)));
 
     let mut pool_lines = Vec::new();
-    if let Some(pool) = non_empty_str(vs.get("pool")) {
+    if let Some(pool) = set_str(vs.get("pool")) {
         if let Some(resolved) = model.resolve(ExplainKind::Pool, pool) {
             if let Some(p) = model.get(ExplainKind::Pool, &resolved) {
                 pool_lines = explain_pool_lines(p);
@@ -277,9 +280,9 @@ fn explain_virtual(model: &Model, vs: &Value) -> Vec<Section> {
 
 fn explain_pool_lines(pool: &Value) -> Vec<String> {
     let full_path = pool.get("full_path").and_then(Value::as_str).unwrap_or("");
-    let lbm = non_empty_str(pool.get("load_balancing_mode")).unwrap_or("round-robin");
+    let lbm = set_str(pool.get("load_balancing_mode")).unwrap_or("round-robin");
     let mut lines = vec![format!("{full_path} ({lbm})")];
-    if let Some(mon) = non_empty_str(pool.get("monitor")) {
+    if let Some(mon) = set_str(pool.get("monitor")) {
         lines.push(format!("  pool monitor: {mon}"));
     }
     for v in list_items(pool.get("members")) {
@@ -303,7 +306,7 @@ fn explain_pool_lines(pool: &Value) -> Vec<String> {
         {
             let _ = write!(line, " port={port}");
         }
-        if let Some(mon) = non_empty_str(d.and_then(|d| d.get("monitor"))) {
+        if let Some(mon) = set_str(d.and_then(|d| d.get("monitor"))) {
             let _ = write!(line, " monitor={mon}");
         }
         lines.push(line);

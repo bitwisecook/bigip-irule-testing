@@ -90,3 +90,12 @@ fn a_loaded_configuration_explains_a_capture() {
     assert_eq!(report.matched_count(), 1);
     assert!(report.to_text().contains("/Common/web"));
 }
+
+#[test]
+fn a_field_that_a_device_gives_as_none_is_not_set() {
+    let text = "ltm virtual /Common/web {\n    pool none\n    snatpool none\n}\n";
+    let config = parse_bigip_conf(text, "Common");
+    let report = compute_explain(&config, "web", Some(ExplainKind::Virtual));
+    let shown = format_text(&report, "/Common/web");
+    assert!(!shown.contains("(unresolved)"), "{shown}");
+}
