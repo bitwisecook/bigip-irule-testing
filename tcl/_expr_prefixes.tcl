@@ -17,4 +17,4 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # _expr_prefixes.tcl -- AUTO-GENERATED from tcl-registry by `cargo xtask gen-irule-test-data`
 
-variable _tight_prefix_symbols {!}
+variable _tight_prefix_symbols {! ~ - +}

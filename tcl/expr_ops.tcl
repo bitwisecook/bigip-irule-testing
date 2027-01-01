@@ -58,7 +58,8 @@ namespace eval ::tmm::expr_ops {
     # reads `! "abc" contains "z"` as `(! "abc") contains "z"` and raises
     # `can't use non-numeric string as operand of "!"`, and gives 1 for
     # `not 1 starts_with ""` (docs/design/f5/bigip-irule-parser-measurements.md
-    # §4a, #2165).
+    # §4a, #2165).  `~` and unary `-` and `+` do too: `~ 1 contains "2"` is 1
+    # (#3499).
 
     # Operator lists from the registry data (_registry_data.tcl).
     variable _tmm_operators $_gen_operators
@@ -84,10 +85,7 @@ namespace eval ::tmm::expr_ops {
 
     # The prefix operators measured to bind tighter than a custom comparison
     # (see the header).  A word-form boolean is classified by the symbol it is
-    # equivalent to, so `not` needs no entry of its own.  `~` and unary `-`
-    # and `+` are not measured against a custom comparison, so their tokens
-    # pass through as before (asked in evidence/bigip/questions/
-    # expr-other-prefix-operators-before-word-comparison.md).
+    # equivalent to, so `not` needs no entry of its own.
     source [file join [file dirname [info script]] _expr_prefixes.tcl]
 
     # The symbol `token` stands for when it is a measured tight prefix
@@ -98,6 +96,15 @@ namespace eval ::tmm::expr_ops {
         if {$sym eq ""} { set sym $token }
         if {[lsearch -exact $_tight_prefix_symbols $sym] >= 0} { return $sym }
         return ""
+    }
+
+    # Whether an operator directly after `token` is infix: `-` in `5 - 1`.
+    proc _ends_operand {token} {
+        variable _tmm_operators
+        if {[regexp -- {^[-+*/%~!<>=&|^?:,]+$} $token]} { return 0 }
+        if {[_boolean_symbol $token] ne ""} { return 0 }
+        if {[lsearch -exact {eq ne in ni} $token] >= 0} { return 0 }
+        return [expr {[lsearch -exact $_tmm_operators $token] < 0}]
     }
 
     # Operator implementations
@@ -261,7 +268,8 @@ namespace eval ::tmm::expr_ops {
             # comparison that follows.
             set prefix [list]
             set j $i
-            while {$j < $len} {
+            set infix [expr {$i > 0 && [_ends_operand [lindex $tokens [expr {$i - 1}]]]}]
+            while {!$infix && $j < $len} {
                 set sym [_tight_prefix_symbol [lindex $tokens $j]]
                 if {$sym eq ""} break
                 lappend prefix $sym
